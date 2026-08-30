@@ -1,0 +1,36 @@
+services:
+  ecommerce-api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: ecommerce-api
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DATABASE_URL=postgresql://ecommerce:ecommerce123@ecommerce-db:5432/ecommerce
+    depends_on:
+      ecommerce-db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ecommerce-db:
+    image: postgres:16-alpine
+    container_name: ecommerce-db
+    ports:
+      - "5434:5432"
+    environment:
+      - POSTGRES_DB=ecommerce
+      - POSTGRES_USER=ecommerce
+      - POSTGRES_PASSWORD=ecommerce123
+    volumes:
+      - ecommerce-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ecommerce"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  ecommerce-pgdata:
