@@ -5,6 +5,25 @@ from sqlalchemy.orm import Session
 from models import Customer, Product, Category, Supplier, Review, Inventory, Payment, Shipping, Coupon
 
 
+def random_ts(start_year=2022, end_year=2025) -> str:
+    start = datetime(start_year, 1, 1)
+    end = datetime(end_year, 12, 31)
+    delta = end - start
+    rand_days = random.randint(0, delta.days)
+    rand_secs = random.randint(0, 86399)
+    dt = start + timedelta(days=rand_days, seconds=rand_secs)
+    return dt.strftime("%Y-%m-%d %H:%M:%S")
+
+
+def random_updated_after(created: str) -> str:
+    dt = datetime.strptime(created, "%Y-%m-%d %H:%M:%S")
+    offset = timedelta(days=random.randint(0, 30), seconds=random.randint(0, 86399))
+    updated = dt + offset
+    if updated > datetime(2025, 12, 31):
+        updated = datetime(2025, 12, 31)
+    return updated.strftime("%Y-%m-%d %H:%M:%S")
+
+
 def generate_dirty_customers(count=200):
     cities = [
         "New York", "new york", "NEW YORK", "Los Angeles", "los angeles",
@@ -97,18 +116,22 @@ def generate_dirty_customers(count=200):
         else:
             reg_date = base_date.strftime("%Y-%m-%d")
 
+        created = random_ts()
         customers.append(Customer(
             id=i, name=name, email=email, phone=phone,
             city=random.choice(cities), country=random.choice(countries),
             registration_date=reg_date,
+            created_at=created, updated_at=random_updated_after(created),
         ))
 
     for _ in range(15):
         original = random.choice(customers[:100])
+        created = random_ts()
         customers.append(Customer(
             id=len(customers) + 1, name=original.name, email=original.email,
             phone=original.phone, city=original.city, country=original.country,
             registration_date=original.registration_date,
+            created_at=created, updated_at=random_updated_after(created),
         ))
 
     return customers
@@ -214,18 +237,22 @@ def generate_dirty_products(count=500):
         else:
             created_at = base_date.strftime("%Y-%m-%d %H:%M:%S")
 
+        updated_at = random_updated_after(created_at)
         products.append(Product(
             id=i, name=name, category=random.choice(categories),
             price=price, stock=stock, brand=random.choice(brands),
             description=random.choice(descriptions), created_at=created_at,
+            updated_at=updated_at,
         ))
 
     for _ in range(20):
         original = random.choice(products[:50])
+        updated_at = random_updated_after(original.created_at)
         products.append(Product(
             id=len(products) + 1, name=original.name, category=original.category,
             price=original.price, stock=original.stock, brand=original.brand,
             description=original.description, created_at=original.created_at,
+            updated_at=updated_at,
         ))
 
     return products
@@ -267,9 +294,11 @@ def generate_dirty_categories():
         else:
             created = base_date.strftime("%Y-%m-%d")
 
+        updated_at = random_updated_after(created)
         categories.append(Category(
             id=cid, name=name, parent_id=str(parent) if parent else None,
             description=desc, is_active=active, created_at=created,
+            updated_at=updated_at,
         ))
 
     return categories
@@ -336,11 +365,12 @@ def generate_dirty_suppliers(count=80):
         else:
             created = base_date.strftime("%Y-%m-%d")
 
+        updated_at = random_updated_after(created)
         suppliers.append(Supplier(
             id=i, name=name, contact_name=contact, email=email,
             phone=phone, country=random.choice(countries),
             rating=random.choice(ratings), is_active=random.choice(is_active_opts),
-            created_at=created,
+            created_at=created, updated_at=updated_at,
         ))
 
     return suppliers
@@ -428,19 +458,23 @@ def generate_dirty_reviews(customers, products, count=3000):
         else:
             created = base_date.strftime("%Y-%m-%d %H:%M:%S")
 
+        updated_at = random_updated_after(created)
         reviews.append(Review(
             id=i, product_id=pid, customer_id=cid, rating=rating,
             title=random.choice(review_titles), comment=random.choice(review_comments),
             verified_purchase=random.choice(verified_opts), created_at=created,
+            updated_at=updated_at,
         ))
 
     for _ in range(30):
         original = random.choice(reviews[:100])
+        updated_at = random_updated_after(original.created_at)
         reviews.append(Review(
             id=len(reviews) + 1, product_id=original.product_id,
             customer_id=original.customer_id, rating=original.rating,
             title=original.title, comment=original.comment,
             verified_purchase=original.verified_purchase, created_at=original.created_at,
+            updated_at=updated_at,
         ))
 
     return reviews
@@ -501,10 +535,12 @@ def generate_dirty_inventory(products, count=800):
         else:
             restock = base_date.strftime("%Y-%m-%d")
 
+        created = random_ts()
         inventory.append(Inventory(
             id=i, product_id=pid, warehouse=random.choice(warehouses),
             quantity=qty, reorder_point=reorder, last_restock=restock,
             status=random.choice(statuses),
+            created_at=created, updated_at=random_updated_after(created),
         ))
 
     return inventory
@@ -573,9 +609,11 @@ def generate_dirty_payments(sources, count=4000):
         else:
             paid_at = base_date.strftime("%Y-%m-%d %H:%M:%S")
 
+        created = random_ts()
         payments.append(Payment(
             id=i, order_id=oid, amount=amount, method=random.choice(methods),
             status=random.choice(statuses), transaction_id=txn_id, paid_at=paid_at,
+            created_at=created, updated_at=random_updated_after(created),
         ))
 
     return payments
@@ -654,10 +692,12 @@ def generate_dirty_shipping(sources, count=3500):
         else:
             cost = str(round(random.uniform(0, 50), 2))
 
+        created = random_ts()
         shipping.append(Shipping(
             id=i, order_id=oid, carrier=random.choice(carriers),
             tracking_number=tracking, status=random.choice(statuses),
             estimated_delivery=est, actual_delivery=actual, cost=cost,
+            created_at=created, updated_at=random_updated_after(created),
         ))
 
     return shipping
@@ -736,10 +776,12 @@ def generate_dirty_coupons(count=100):
 
         is_active_opts = ["true", "false", "TRUE", "FALSE", "yes", "no", "1", "0", "", None]
 
+        created = random_ts()
         coupons.append(Coupon(
             id=i, code=code, discount_type=random.choice(discount_types),
             discount_value=dval, min_order=min_order, max_uses=max_uses,
             used_count=used, expires_at=expires, is_active=random.choice(is_active_opts),
+            created_at=created, updated_at=random_updated_after(created),
         ))
 
     return coupons
@@ -802,6 +844,7 @@ def add_dirty_order(db: Session):
     product = random.choice(products)
 
     if random.random() < 0.5:
+        created = random.choice([None, "", "bad-date", "2030-13-45"])
         review = Review(
             id=new_id,
             customer_id=random.choice([str(customer.id), None, "99999", "-1"]),
@@ -810,9 +853,10 @@ def add_dirty_order(db: Session):
             title=random.choice(["", None, "123", "Test review!!!"]),
             comment=random.choice(["", None, "<p>html</p>", "Buy my stuff!!! scam.com"]),
             verified_purchase=random.choice([None, "", "invalid"]),
-            created_at=random.choice([None, "", "bad-date", "2030-13-45"]),
+            created_at=created, updated_at=random_updated_after(created) if created else random.choice([None, "", "bad-date"]),
         )
     else:
+        created = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         review = Review(
             id=new_id,
             customer_id=str(customer.id),
@@ -821,7 +865,7 @@ def add_dirty_order(db: Session):
             title="New review",
             comment="This is a new review added via API",
             verified_purchase="true",
-            created_at=datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            created_at=created, updated_at=random_updated_after(created),
         )
 
     db.add(review)

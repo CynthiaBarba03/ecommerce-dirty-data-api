@@ -1,13 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import Optional, List, Any
-
-
-class PaginatedResponse(BaseModel):
-    total: int = Field(..., description="Total de registros en la base de datos")
-    returned: int = Field(..., description="Registros devueltos en esta respuesta")
-    page: int = Field(..., description="Pagina actual")
-    pages: int = Field(..., description="Total de paginas")
-    data: List[Any] = Field(..., description="Lista de registros")
+from typing import Optional, List
 
 
 class StatsResponse(BaseModel):
@@ -84,6 +76,16 @@ class CustomerResponse(BaseModel):
     city: Optional[str]
     country: Optional[str]
     registration_date: Optional[str]
+    created_at: Optional[str] = Field(None, description="Fecha y hora de creacion (UTC)")
+    updated_at: Optional[str] = Field(None, description="Fecha y hora de ultima modificacion (UTC)")
+
+
+class PaginatedCustomers(BaseModel):
+    total: int = Field(..., description="Total de registros en la base de datos")
+    returned: int = Field(..., description="Registros devueltos en esta respuesta")
+    page: int = Field(..., description="Pagina actual (1-indexed)")
+    pages: int = Field(..., description="Total de paginas")
+    data: List[CustomerResponse] = Field(..., description="Lista de clientes")
 
 
 # ──── PRODUCTS ────
@@ -95,7 +97,6 @@ class ProductCreate(BaseModel):
     stock: Optional[str] = Field(None, example="150", description="Stock como string (puede ser 'unlimited', negativo, etc.)")
     brand: Optional[str] = Field(None, example="Samsung")
     description: Optional[str] = Field(None, example="Audifonos bluetooth de alta calidad")
-    created_at: Optional[str] = Field(None, example="2024-01-15 10:30:00")
 
     class Config:
         json_schema_extra = {
@@ -105,8 +106,7 @@ class ProductCreate(BaseModel):
                 "price": "29.99",
                 "stock": "150",
                 "brand": "Samsung",
-                "description": "Audifonos bluetooth de alta calidad",
-                "created_at": "2024-01-15 10:30:00"
+                "description": "Audifonos bluetooth de alta calidad"
             }
         }
 
@@ -118,7 +118,6 @@ class ProductUpdate(BaseModel):
     stock: Optional[str] = Field(None, example="200")
     brand: Optional[str] = Field(None, example="Samsung")
     description: Optional[str] = Field(None, example="Descripcion actualizada")
-    created_at: Optional[str] = Field(None, example="2024-01-15 10:30:00")
 
 
 class ProductResponse(BaseModel):
@@ -129,7 +128,16 @@ class ProductResponse(BaseModel):
     stock: Optional[str]
     brand: Optional[str]
     description: Optional[str]
-    created_at: Optional[str]
+    created_at: Optional[str] = Field(None, description="Fecha y hora de creacion (UTC)")
+    updated_at: Optional[str] = Field(None, description="Fecha y hora de ultima modificacion (UTC)")
+
+
+class PaginatedProducts(BaseModel):
+    total: int = Field(..., description="Total de registros en la base de datos")
+    returned: int = Field(..., description="Registros devueltos en esta respuesta")
+    page: int = Field(..., description="Pagina actual (1-indexed)")
+    pages: int = Field(..., description="Total de paginas")
+    data: List[ProductResponse] = Field(..., description="Lista de productos")
 
 
 # ──── CATEGORIES ────
@@ -139,7 +147,6 @@ class CategoryCreate(BaseModel):
     parent_id: Optional[str] = Field(None, example="1", description="ID de la categoria padre")
     description: Optional[str] = Field(None, example="Telefonos, laptops, gadgets")
     is_active: Optional[str] = Field(None, example="true", description="Si la categoria esta activa")
-    created_at: Optional[str] = Field(None, example="2024-01-15")
 
     class Config:
         json_schema_extra = {
@@ -147,8 +154,7 @@ class CategoryCreate(BaseModel):
                 "name": "Electronics",
                 "parent_id": None,
                 "description": "Telefonos, laptops, gadgets",
-                "is_active": "true",
-                "created_at": "2024-01-15"
+                "is_active": "true"
             }
         }
 
@@ -158,7 +164,6 @@ class CategoryUpdate(BaseModel):
     parent_id: Optional[str] = Field(None, example="1")
     description: Optional[str] = Field(None, example="Descripcion actualizada")
     is_active: Optional[str] = Field(None, example="false")
-    created_at: Optional[str] = Field(None, example="2024-01-15")
 
 
 class CategoryResponse(BaseModel):
@@ -167,7 +172,16 @@ class CategoryResponse(BaseModel):
     parent_id: Optional[str]
     description: Optional[str]
     is_active: Optional[str]
-    created_at: Optional[str]
+    created_at: Optional[str] = Field(None, description="Fecha y hora de creacion (UTC)")
+    updated_at: Optional[str] = Field(None, description="Fecha y hora de ultima modificacion (UTC)")
+
+
+class PaginatedCategories(BaseModel):
+    total: int = Field(..., description="Total de registros en la base de datos")
+    returned: int = Field(..., description="Registros devueltos en esta respuesta")
+    page: int = Field(..., description="Pagina actual (1-indexed)")
+    pages: int = Field(..., description="Total de paginas")
+    data: List[CategoryResponse] = Field(..., description="Lista de categorias")
 
 
 # ──── SUPPLIERS ────
@@ -180,7 +194,6 @@ class SupplierCreate(BaseModel):
     country: Optional[str] = Field(None, example="USA")
     rating: Optional[str] = Field(None, example="4.5", description="Rating del proveedor")
     is_active: Optional[str] = Field(None, example="true")
-    created_at: Optional[str] = Field(None, example="2024-01-15")
 
     class Config:
         json_schema_extra = {
@@ -191,8 +204,7 @@ class SupplierCreate(BaseModel):
                 "phone": "+1-555-123-4567",
                 "country": "USA",
                 "rating": "4.5",
-                "is_active": "true",
-                "created_at": "2024-01-15"
+                "is_active": "true"
             }
         }
 
@@ -205,7 +217,6 @@ class SupplierUpdate(BaseModel):
     country: Optional[str] = Field(None, example="Germany")
     rating: Optional[str] = Field(None, example="5")
     is_active: Optional[str] = Field(None, example="false")
-    created_at: Optional[str] = Field(None, example="2024-01-15")
 
 
 class SupplierResponse(BaseModel):
@@ -217,7 +228,16 @@ class SupplierResponse(BaseModel):
     country: Optional[str]
     rating: Optional[str]
     is_active: Optional[str]
-    created_at: Optional[str]
+    created_at: Optional[str] = Field(None, description="Fecha y hora de creacion (UTC)")
+    updated_at: Optional[str] = Field(None, description="Fecha y hora de ultima modificacion (UTC)")
+
+
+class PaginatedSuppliers(BaseModel):
+    total: int = Field(..., description="Total de registros en la base de datos")
+    returned: int = Field(..., description="Registros devueltos en esta respuesta")
+    page: int = Field(..., description="Pagina actual (1-indexed)")
+    pages: int = Field(..., description="Total de paginas")
+    data: List[SupplierResponse] = Field(..., description="Lista de proveedores")
 
 
 # ──── REVIEWS ────
@@ -229,7 +249,6 @@ class ReviewCreate(BaseModel):
     title: Optional[str] = Field(None, example="Gran producto")
     comment: Optional[str] = Field(None, example="Muy buen producto, lo recomiendo")
     verified_purchase: Optional[str] = Field(None, example="true")
-    created_at: Optional[str] = Field(None, example="2024-06-15 14:30:00")
 
     class Config:
         json_schema_extra = {
@@ -239,8 +258,7 @@ class ReviewCreate(BaseModel):
                 "rating": "4",
                 "title": "Gran producto",
                 "comment": "El producto llego bien y funciona perfecto",
-                "verified_purchase": "true",
-                "created_at": "2024-06-15 14:30:00"
+                "verified_purchase": "true"
             }
         }
 
@@ -252,7 +270,6 @@ class ReviewUpdate(BaseModel):
     title: Optional[str] = Field(None, example="Titulo actualizado")
     comment: Optional[str] = Field(None, example="Comentario actualizado")
     verified_purchase: Optional[str] = Field(None, example="false")
-    created_at: Optional[str] = Field(None, example="2024-06-15 14:30:00")
 
 
 class ReviewResponse(BaseModel):
@@ -263,7 +280,16 @@ class ReviewResponse(BaseModel):
     title: Optional[str]
     comment: Optional[str]
     verified_purchase: Optional[str]
-    created_at: Optional[str]
+    created_at: Optional[str] = Field(None, description="Fecha y hora de creacion (UTC)")
+    updated_at: Optional[str] = Field(None, description="Fecha y hora de ultima modificacion (UTC)")
+
+
+class PaginatedReviews(BaseModel):
+    total: int = Field(..., description="Total de registros en la base de datos")
+    returned: int = Field(..., description="Registros devueltos en esta respuesta")
+    page: int = Field(..., description="Pagina actual (1-indexed)")
+    pages: int = Field(..., description="Total de paginas")
+    data: List[ReviewResponse] = Field(..., description="Lista de resenas")
 
 
 # ──── INVENTORY ────
@@ -306,6 +332,16 @@ class InventoryResponse(BaseModel):
     reorder_point: Optional[str]
     last_restock: Optional[str]
     status: Optional[str]
+    created_at: Optional[str] = Field(None, description="Fecha y hora de creacion (UTC)")
+    updated_at: Optional[str] = Field(None, description="Fecha y hora de ultima modificacion (UTC)")
+
+
+class PaginatedInventory(BaseModel):
+    total: int = Field(..., description="Total de registros en la base de datos")
+    returned: int = Field(..., description="Registros devueltos en esta respuesta")
+    page: int = Field(..., description="Pagina actual (1-indexed)")
+    pages: int = Field(..., description="Total de paginas")
+    data: List[InventoryResponse] = Field(..., description="Lista de inventario")
 
 
 # ──── PAYMENTS ────
@@ -348,6 +384,16 @@ class PaymentResponse(BaseModel):
     status: Optional[str]
     transaction_id: Optional[str]
     paid_at: Optional[str]
+    created_at: Optional[str] = Field(None, description="Fecha y hora de creacion (UTC)")
+    updated_at: Optional[str] = Field(None, description="Fecha y hora de ultima modificacion (UTC)")
+
+
+class PaginatedPayments(BaseModel):
+    total: int = Field(..., description="Total de registros en la base de datos")
+    returned: int = Field(..., description="Registros devueltos en esta respuesta")
+    page: int = Field(..., description="Pagina actual (1-indexed)")
+    pages: int = Field(..., description="Total de paginas")
+    data: List[PaymentResponse] = Field(..., description="Lista de pagos")
 
 
 # ──── SHIPPING ────
@@ -394,6 +440,16 @@ class ShippingResponse(BaseModel):
     estimated_delivery: Optional[str]
     actual_delivery: Optional[str]
     cost: Optional[str]
+    created_at: Optional[str] = Field(None, description="Fecha y hora de creacion (UTC)")
+    updated_at: Optional[str] = Field(None, description="Fecha y hora de ultima modificacion (UTC)")
+
+
+class PaginatedShipping(BaseModel):
+    total: int = Field(..., description="Total de registros en la base de datos")
+    returned: int = Field(..., description="Registros devueltos en esta respuesta")
+    page: int = Field(..., description="Pagina actual (1-indexed)")
+    pages: int = Field(..., description="Total de paginas")
+    data: List[ShippingResponse] = Field(..., description="Lista de envios")
 
 
 # ──── COUPONS ────
@@ -444,3 +500,13 @@ class CouponResponse(BaseModel):
     used_count: Optional[str]
     expires_at: Optional[str]
     is_active: Optional[str]
+    created_at: Optional[str] = Field(None, description="Fecha y hora de creacion (UTC)")
+    updated_at: Optional[str] = Field(None, description="Fecha y hora de ultima modificacion (UTC)")
+
+
+class PaginatedCoupons(BaseModel):
+    total: int = Field(..., description="Total de registros en la base de datos")
+    returned: int = Field(..., description="Registros devueltos en esta respuesta")
+    page: int = Field(..., description="Pagina actual (1-indexed)")
+    pages: int = Field(..., description="Total de paginas")
+    data: List[CouponResponse] = Field(..., description="Lista de cupones")

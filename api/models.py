@@ -12,6 +12,8 @@ class Customer(Base):
     city = Column(Text)
     country = Column(Text)
     registration_date = Column(Text)
+    created_at = Column(Text)
+    updated_at = Column(Text)
 
 
 class Product(Base):
@@ -25,6 +27,7 @@ class Product(Base):
     brand = Column(Text)
     description = Column(Text)
     created_at = Column(Text)
+    updated_at = Column(Text)
 
 
 class Category(Base):
@@ -36,6 +39,7 @@ class Category(Base):
     description = Column(Text)
     is_active = Column(Text)
     created_at = Column(Text)
+    updated_at = Column(Text)
 
 
 class Supplier(Base):
@@ -50,6 +54,7 @@ class Supplier(Base):
     rating = Column(Text)
     is_active = Column(Text)
     created_at = Column(Text)
+    updated_at = Column(Text)
 
 
 class Review(Base):
@@ -63,6 +68,7 @@ class Review(Base):
     comment = Column(Text)
     verified_purchase = Column(Text)
     created_at = Column(Text)
+    updated_at = Column(Text)
 
 
 class Inventory(Base):
@@ -75,6 +81,8 @@ class Inventory(Base):
     reorder_point = Column(Text)
     last_restock = Column(Text)
     status = Column(Text)
+    created_at = Column(Text)
+    updated_at = Column(Text)
 
 
 class Payment(Base):
@@ -87,6 +95,8 @@ class Payment(Base):
     status = Column(Text)
     transaction_id = Column(Text)
     paid_at = Column(Text)
+    created_at = Column(Text)
+    updated_at = Column(Text)
 
 
 class Shipping(Base):
@@ -100,6 +110,8 @@ class Shipping(Base):
     estimated_delivery = Column(Text)
     actual_delivery = Column(Text)
     cost = Column(Text)
+    created_at = Column(Text)
+    updated_at = Column(Text)
 
 
 class Coupon(Base):
@@ -114,3 +126,5 @@ class Coupon(Base):
     used_count = Column(Text)
     expires_at = Column(Text)
     is_active = Column(Text)
+    created_at = Column(Text)
+    updated_at = Column(Text)
