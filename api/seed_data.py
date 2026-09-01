@@ -16,7 +16,18 @@ def random_ts(start_year=2022, end_year=2025) -> str:
 
 
 def random_updated_after(created: str) -> str:
-    dt = datetime.strptime(created, "%Y-%m-%d %H:%M:%S")
+    """Genera updated_at posterior a created. Robusto ante fechas sucias (None, '', bad-date, YYYY-MM-DD)."""
+    dt = None
+    if created:
+        for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d"):
+            try:
+                dt = datetime.strptime(created, fmt)
+                break
+            except Exception:
+                continue
+    if dt is None:
+        # fallback: fecha sucia -> generar timestamp aleatorio en vez de crashear el seed
+        return random_ts()
     offset = timedelta(days=random.randint(0, 30), seconds=random.randint(0, 86399))
     updated = dt + offset
     if updated > datetime(2025, 12, 31):

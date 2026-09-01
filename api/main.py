@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from database import engine, get_db, Base
@@ -7,6 +8,39 @@ from models import Customer, Product, Category, Supplier, Review, Inventory, Pay
 from seed_data import seed_all
 from schemas import StatsResponse, HealthResponse, SeedResponse
 from routes import router
+
+
+def migrate_timestamps():
+    """Agrega columnas created_at/updated_at faltantes en DBs antiguas (Render free DB).
+    Base.metadata.create_all no agrega columnas a tablas existentes, por eso
+    el deploy fallaba con 'column customers.created_at does not exist'."""
+    tables_cols = {
+        "customers": ["created_at", "updated_at"],
+        "products": ["updated_at"],
+        "categories": ["updated_at"],
+        "suppliers": ["updated_at"],
+        "reviews": ["updated_at"],
+        "inventory": ["created_at", "updated_at"],
+        "payments": ["created_at", "updated_at"],
+        "shipping": ["created_at", "updated_at"],
+        "coupons": ["created_at", "updated_at"],
+    }
+    # fallback: asegurar ambas columnas en todas las tablas por si hubo deploys intermedios
+    all_tables = ["customers", "products", "categories", "suppliers", "reviews", "inventory", "payments", "shipping", "coupons"]
+    for t in all_tables:
+        if t not in tables_cols:
+            tables_cols[t] = ["created_at", "updated_at"]
+        else:
+            for c in ["created_at", "updated_at"]:
+                if c not in tables_cols[t]:
+                    tables_cols[t].append(c)
+    with engine.begin() as conn:
+        for table, cols in tables_cols.items():
+            for col in cols:
+                try:
+                    conn.execute(text(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {col} TEXT"))
+                except Exception as e:
+                    print(f"[migrate] warning {table}.{col}: {e}")
 
 app = FastAPI(
     title="E-commerce Dirty Data API",
@@ -68,6 +102,7 @@ app.include_router(router)
 @app.on_event("startup")
 def startup():
     Base.metadata.create_all(bind=engine)
+    migrate_timestamps()
     db = next(get_db())
     result = seed_all(db)
     print(result)
