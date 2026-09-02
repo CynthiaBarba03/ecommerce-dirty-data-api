@@ -41,6 +41,32 @@ def migrate_timestamps():
                     conn.execute(text(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {col} TEXT"))
                 except Exception as e:
                     print(f"[migrate] warning {table}.{col}: {e}")
+        # Trigger para que ediciones manuales en Navicat/psql actualicen updated_at y el ETL incremental (since) las detecte
+        # Sin trigger, editar directo en BD no toca updated_at -> el pipeline cree que no hay cambios
+        try:
+            conn.execute(text("""
+                CREATE OR REPLACE FUNCTION update_updated_at_column()
+                RETURNS TRIGGER AS $$
+                BEGIN
+                    NEW.updated_at = to_char(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS');
+                    RETURN NEW;
+                END;
+                $$ LANGUAGE plpgsql;
+            """))
+            print("[migrate] funcion update_updated_at_column creada")
+        except Exception as e:
+            print(f"[migrate] warning funcion: {e}")
+        for table in all_tables:
+            try:
+                conn.execute(text(f"DROP TRIGGER IF EXISTS trg_{table}_updated_at ON {table};"))
+                conn.execute(text(f"""
+                    CREATE TRIGGER trg_{table}_updated_at
+                    BEFORE UPDATE ON {table}
+                    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+                """))
+                print(f"[migrate] trigger trg_{table}_updated_at creado")
+            except Exception as e:
+                print(f"[migrate] warning trigger {table}: {e}")
 
 app = FastAPI(
     title="E-commerce Dirty Data API",
