@@ -497,3 +497,21 @@ def patch_coupon(coupon_id: int, body: CouponUpdate, db: Session = Depends(get_d
 def delete_coupon(coupon_id: int, db: Session = Depends(get_db)):
     delete_item(db, Coupon, coupon_id)
     return {"message": f"Coupon {coupon_id} deleted"}
+
+
+# ─── ALIAS para compatibilidad: /shipments (plural) -> /shipping (singular) ───
+# El pipeline antes usaba "shipments" y daba 404. Esto evita romper ETLs antiguos.
+@router.get("/shipments", tags=["Envios"], summary="Listar envios (alias plural)",
+    description="Alias de /shipping para compatibilidad. Lista paginada de envios.",
+    response_model=PaginatedShipping)
+def list_shipments_alias(skip: int = Query(0, ge=0), limit: int = Query(100, ge=1, le=1000), since: Optional[str] = SINCE_PARAM, db: Session = Depends(get_db)):
+    return paginate(db, Shipping, skip, limit, since)
+
+
+@router.get("/shipments/{shipping_id}", tags=["Envios"], summary="Obtener envio por ID (alias plural)",
+    response_model=ShippingResponse, responses={404: {"description": "Envio no encontrado"}})
+def get_shipment_alias(shipping_id: int, db: Session = Depends(get_db)):
+    item = db.query(Shipping).filter(Shipping.id == shipping_id).first()
+    if not item:
+        raise HTTPException(status_code=404, detail=f"Shipping {shipping_id} not found")
+    return item
